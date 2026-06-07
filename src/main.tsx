@@ -17,7 +17,15 @@ import { HomePageContent } from '@/pages/HomePageContent'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { CreatePostPage } from '@/pages/CreatePostPage'
 import { ExplorePage } from '@/pages/ExplorePage'
-const queryClient = new QueryClient();
+import { PostDetailPage } from '@/pages/PostDetailPage'
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: 1,
+    },
+  },
+});
 const router = createBrowserRouter([
   {
     path: "/",
@@ -37,6 +45,10 @@ const router = createBrowserRouter([
         element: <ProfilePage />,
       },
       {
+        path: "post/:postId",
+        element: <PostDetailPage />,
+      },
+      {
         path: "create",
         element: <CreatePostPage />,
       },
@@ -46,15 +58,19 @@ const router = createBrowserRouter([
       },
       {
         path: "notifications",
-        element: <div className="p-8 text-center">Notifications View (Mock)</div>,
+        element: <div className="p-8 text-center text-muted-foreground">Notifications coming soon...</div>,
       },
       {
         path: "messages",
-        element: <div className="p-8 text-center">Messages View (Mock)</div>,
+        element: <div className="p-8 text-center text-muted-foreground">Direct messages coming soon...</div>,
       },
       {
         path: "stories",
-        element: <div className="p-8 text-center">Stories View (Mock)</div>,
+        element: <div className="p-8 text-center text-muted-foreground">Stories coming soon...</div>,
+      },
+      {
+        path: "settings",
+        element: <div className="p-8 text-center text-muted-foreground">Settings coming soon...</div>,
       },
     ]
   },
