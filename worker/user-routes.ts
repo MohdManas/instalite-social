@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { Env } from './core-utils';
 import { ok, bad, notFound, isStr } from './core-utils';
 import { UserEntity, PostEntity, CommentEntity, LikeEntity, FollowEntity, StoryEntity, NotificationEntity } from './entities';
-import { User, Post, Comment, Notification, Story } from "@shared/types";
+import { User, Post, Comment, AuraNotification, Story } from "@shared/types";
 export function userRoutes(app: Hono<{ Bindings: Env }>) {
   const ensureSeeds = async (env: Env) => {
     await UserEntity.ensureSeed(env);

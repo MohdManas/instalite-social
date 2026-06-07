@@ -1,5 +1,5 @@
 import { IndexedEntity } from "./core-utils";
-import type { User, Post, Comment, Follow, Like } from "@shared/types";
+import type { User, Post, Comment, Follow, Like, Story, AuraNotification } from "@shared/types";
 import { MOCK_USERS, MOCK_POSTS, MOCK_COMMENTS } from "@shared/mock-data";
 export class UserEntity extends IndexedEntity<User> {
   static readonly entityName = "user";
@@ -59,8 +59,8 @@ export class StoryEntity extends IndexedEntity<Story> {
     { id: 's2', userId: 'u2', imageUrl: 'https://images.unsplash.com/photo-1493246507139-91e8bef99c02?w=800', createdAt: Date.now() - 10000 },
   ];
 }
-export class NotificationEntity extends IndexedEntity<Notification> {
+export class NotificationEntity extends IndexedEntity<AuraNotification> {
   static readonly entityName = "notification";
   static readonly indexName = "notifications";
-  static readonly initialState: Notification = { id: "", recipientId: "", senderId: "", type: "like", createdAt: 0 };
+  static readonly initialState: AuraNotification = { id: "", recipientId: "", senderId: "", type: "like", createdAt: 0 };
 }

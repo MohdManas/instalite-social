@@ -18,6 +18,10 @@ import { ProfilePage } from '@/pages/ProfilePage'
 import { CreatePostPage } from '@/pages/CreatePostPage'
 import { ExplorePage } from '@/pages/ExplorePage'
 import { PostDetailPage } from '@/pages/PostDetailPage'
+import { StoriesPage } from '@/pages/StoriesPage'
+import { NotificationsPage } from '@/pages/NotificationsPage'
+import { SettingsPage } from '@/pages/SettingsPage'
+import { MessagesPage } from '@/pages/MessagesPage'
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -58,19 +62,19 @@ const router = createBrowserRouter([
       },
       {
         path: "notifications",
-        element: <div className="p-8 text-center text-muted-foreground">Notifications coming soon...</div>,
+        element: <NotificationsPage />,
       },
       {
         path: "messages",
-        element: <div className="p-8 text-center text-muted-foreground">Direct messages coming soon...</div>,
+        element: <MessagesPage />,
       },
       {
         path: "stories",
-        element: <div className="p-8 text-center text-muted-foreground">Stories coming soon...</div>,
+        element: <StoriesPage />,
       },
       {
         path: "settings",
-        element: <div className="p-8 text-center text-muted-foreground">Settings coming soon...</div>,
+        element: <SettingsPage />,
       },
     ]
   },

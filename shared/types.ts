@@ -48,7 +48,7 @@ export interface Story {
   imageUrl: string;
   createdAt: number;
 }
-export interface Notification {
+export interface AuraNotification {
   id: string;
   recipientId: string;
   senderId: string;
