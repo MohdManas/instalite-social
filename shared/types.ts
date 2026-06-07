@@ -3,22 +3,34 @@ export interface ApiResponse<T = unknown> {
   data?: T;
   error?: string;
 }
-
-// Minimal real-world chat example types (shared by frontend and worker)
 export interface User {
   id: string;
-  name: string;
+  username: string;
+  avatarUrl: string;
+  bio: string;
+  followersCount: number;
+  followingCount: number;
+  postsCount: number;
 }
-
-export interface Chat {
+export interface Post {
   id: string;
-  title: string;
+  userId: string;
+  imageUrl: string;
+  caption: string;
+  likesCount: number;
+  commentsCount: number;
+  createdAt: number;
 }
-
-export interface ChatMessage {
+export interface Comment {
   id: string;
-  chatId: string;
+  postId: string;
   userId: string;
   text: string;
-  ts: number; // epoch millis
+  createdAt: number;
+}
+export interface Follow {
+  id: string;
+  followerId: string;
+  followingId: string;
+  createdAt: number;
 }

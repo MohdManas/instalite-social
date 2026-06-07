@@ -1,138 +1,87 @@
-// Home page of the app.
-// Currently a demo placeholder "please wait" screen.
-// Replace this file with your actual app UI. Do not delete it to use some other file as homepage. Simply replace the entire contents of this file.
-
-import { useEffect, useMemo, useState } from 'react'
-import { Sparkles } from 'lucide-react'
-
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { HAS_TEMPLATE_DEMO, TemplateDemo } from '@/components/TemplateDemo'
-import { Button } from '@/components/ui/button'
-import { Toaster, toast } from '@/components/ui/sonner'
-
-function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
-}
-
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Sparkles, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { LoginForm, SignupForm } from '@/components/AuthForms';
 export function HomePage() {
-  const [coins, setCoins] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [elapsedMs, setElapsedMs] = useState(0)
-
-  useEffect(() => {
-    if (!isRunning || startedAt === null) return
-
-    const t = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt)
-    }, 250)
-
-    return () => clearInterval(t)
-  }, [isRunning, startedAt])
-
-  const formatted = useMemo(() => formatDuration(elapsedMs), [elapsedMs])
-
-  const onPleaseWait = () => {
-    setCoins((c) => c + 1)
-
-    if (!isRunning) {
-      // Resume from the current elapsed time
-      setStartedAt(Date.now() - elapsedMs)
-      setIsRunning(true)
-      toast.success('Building your app…', {
-        description: "Hang tight — we're setting everything up.",
-      })
-      return
-    }
-
-    setIsRunning(false)
-    toast.info('Still working…', {
-      description: 'You can come back in a moment.',
-    })
-  }
-
-  const onReset = () => {
-    setCoins(0)
-    setIsRunning(false)
-    setStartedAt(null)
-    setElapsedMs(0)
-    toast('Reset complete')
-  }
-
-  const onAddCoin = () => {
-    setCoins((c) => c + 1)
-    toast('Coin added')
-  }
-
+  const [view, setView] = useState<'landing' | 'login' | 'signup'>('landing');
+  const navigate = useNavigate();
+  const handleLoginSuccess = () => {
+    localStorage.setItem('aura_auth', 'true');
+    navigate('/home');
+  };
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-4 overflow-hidden relative">
+    <div className="min-h-screen relative flex flex-col items-center justify-center bg-background overflow-hidden px-4">
+      <div className="absolute inset-0 bg-hero-gradient pointer-events-none" />
       <ThemeToggle />
-      <div className="absolute inset-0 bg-gradient-rainbow opacity-10 dark:opacity-20 pointer-events-none" />
-
-      <div className="text-center space-y-8 relative z-10 animate-fade-in w-full">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-primary floating">
-            <Sparkles className="w-8 h-8 text-white rotating" />
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <h1 className="text-5xl md:text-7xl font-display font-bold text-balance leading-tight">
-            Creating your <span className="text-gradient">app</span>
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto text-pretty">
-            Your application would be ready soon.
-          </p>
-        </div>
-
-        {HAS_TEMPLATE_DEMO ? (
-          <div className="max-w-5xl mx-auto text-left">
-            <TemplateDemo />
-          </div>
-        ) : (
-          <>
-            <div className="flex justify-center gap-4">
-              <Button
-                size="lg"
-                onClick={onPleaseWait}
-                className="btn-gradient px-8 py-4 text-lg font-semibold hover:-translate-y-0.5 transition-all duration-200"
-                aria-live="polite"
-              >
-                Please Wait
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-              <div>
-                Time elapsed:{' '}
-                <span className="font-medium tabular-nums text-foreground">{formatted}</span>
-              </div>
-              <div>
-                Coins:{' '}
-                <span className="font-medium tabular-nums text-foreground">{coins}</span>
+      <div className="w-full max-w-md relative z-10 space-y-12">
+        {view === 'landing' && (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center space-y-8"
+          >
+            <div className="flex justify-center">
+              <div className="w-20 h-20 rounded-3xl bg-gradient-brand flex items-center justify-center shadow-glow floating">
+                <Sparkles className="w-10 h-10 text-white" />
               </div>
             </div>
-
-            <div className="flex justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={onReset}>
-                Reset
+            <div className="space-y-4">
+              <h1 className="text-5xl md:text-6xl font-display font-bold tracking-tight">
+                Aura<span className="text-brand-gradient">Feed</span>
+              </h1>
+              <p className="text-lg text-muted-foreground text-pretty max-w-xs mx-auto">
+                Share your world in its most beautiful light. A social canvas for creators.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <Button size="lg" className="btn-brand-primary h-12 text-lg" onClick={() => setView('signup')}>
+                Join AuraFeed <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
-              <Button variant="outline" size="sm" onClick={onAddCoin}>
-                Add Coin
+              <Button variant="ghost" size="lg" className="h-12 text-muted-foreground" onClick={() => setView('login')}>
+                Sign in to your account
               </Button>
             </div>
-          </>
+          </motion.div>
+        )}
+        {view === 'login' && (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h2 className="text-3xl font-bold">Welcome back</h2>
+              <p className="text-muted-foreground">Sign in to continue sharing</p>
+            </div>
+            <LoginForm onSuccess={handleLoginSuccess} />
+            <Button variant="link" className="w-full text-muted-foreground" onClick={() => setView('landing')}>
+              Back to start
+            </Button>
+          </motion.div>
+        )}
+        {view === 'signup' && (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h2 className="text-3xl font-bold">Start your journey</h2>
+              <p className="text-muted-foreground">Create a beautiful social presence</p>
+            </div>
+            <SignupForm onSuccess={handleLoginSuccess} />
+            <Button variant="link" className="w-full text-muted-foreground" onClick={() => setView('landing')}>
+              Back to start
+            </Button>
+          </motion.div>
         )}
       </div>
-
-      <footer className="absolute bottom-8 text-center text-muted-foreground/80">
-        <p>Powered by Cloudflare</p>
+      <footer className="absolute bottom-8 text-sm text-muted-foreground">
+        © 2024 AuraFeed • Minimalist Social Canvas
       </footer>
-
-      <Toaster richColors closeButton />
     </div>
-  )
+  );
 }
