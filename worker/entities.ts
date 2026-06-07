@@ -48,3 +48,19 @@ export class LikeEntity extends IndexedEntity<Like> {
     id: "", userId: "", postId: "", createdAt: 0
   };
 }
+export class StoryEntity extends IndexedEntity<Story> {
+  static readonly entityName = "story";
+  static readonly indexName = "stories";
+  static readonly initialState: Story = {
+    id: "", userId: "", imageUrl: "", createdAt: 0
+  };
+  static seedData = [
+    { id: 's1', userId: 'u1', imageUrl: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=800', createdAt: Date.now() },
+    { id: 's2', userId: 'u2', imageUrl: 'https://images.unsplash.com/photo-1493246507139-91e8bef99c02?w=800', createdAt: Date.now() - 10000 },
+  ];
+}
+export class NotificationEntity extends IndexedEntity<Notification> {
+  static readonly entityName = "notification";
+  static readonly indexName = "notifications";
+  static readonly initialState: Notification = { id: "", recipientId: "", senderId: "", type: "like", createdAt: 0 };
+}

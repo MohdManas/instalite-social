@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, Loader2 } from 'lucide-react';
+import { X, Send, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
 import { Story, User } from '@shared/types';
@@ -11,7 +11,6 @@ export function StoriesPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const storyId = searchParams.get('id');
-  const [isPaused, setIsPaused] = useState(false);
   const { data: storiesData, isLoading } = useQuery<{ items: Story[] }>({
     queryKey: ['stories'],
     queryFn: () => api<{ items: Story[] }>('/api/stories'),
@@ -24,24 +23,24 @@ export function StoriesPage() {
     queryFn: () => api<User>(`/api/users/${currentStory?.userId}`),
     enabled: !!currentStory?.userId,
   });
-  const next = useCallback(() => {
+  const next = () => {
     if (currentIndex < stories.length - 1) {
       navigate(`/stories?id=${stories[currentIndex + 1].id}`);
     } else {
       navigate('/home');
     }
-  }, [currentIndex, stories, navigate]);
-  const prev = useCallback(() => {
+  };
+  const prev = () => {
     if (currentIndex > 0) {
       navigate(`/stories?id=${stories[currentIndex - 1].id}`);
     }
-  }, [currentIndex, stories, navigate]);
+  };
   useEffect(() => {
-    if (stories.length > 0 && !isLoading && !isPaused) {
+    if (stories.length > 0 && !isLoading) {
       const timer = setTimeout(next, 5000);
       return () => clearTimeout(timer);
     }
-  }, [currentIndex, stories.length, isLoading, isPaused, next]);
+  }, [currentIndex, stories.length, isLoading]);
   if (isLoading || !currentStory) {
     return (
       <div className="h-screen bg-black flex items-center justify-center">
@@ -50,13 +49,7 @@ export function StoriesPage() {
     );
   }
   return (
-    <div 
-      className="h-screen bg-black overflow-hidden relative flex items-center justify-center"
-      onMouseDown={() => setIsPaused(true)}
-      onMouseUp={() => setIsPaused(false)}
-      onTouchStart={() => setIsPaused(true)}
-      onTouchEnd={() => setIsPaused(false)}
-    >
+    <div className="h-screen bg-black overflow-hidden relative flex items-center justify-center">
       <div 
         className="absolute inset-0 opacity-50 blur-3xl scale-110"
         style={{ backgroundImage: `url(${currentStory.imageUrl})`, backgroundSize: 'cover' }}
@@ -69,13 +62,8 @@ export function StoriesPage() {
                 <motion.div 
                   className="h-full bg-white"
                   initial={{ width: 0 }}
-                  animate={{ 
-                    width: i === currentIndex ? '100%' : i < currentIndex ? '100%' : '0%' 
-                  }}
-                  transition={{ 
-                    duration: i === currentIndex ? (isPaused ? 0 : 5) : 0, 
-                    ease: 'linear' 
-                  }}
+                  animate={{ width: i === currentIndex ? '100%' : i < currentIndex ? '100%' : '0%' }}
+                  transition={{ duration: i === currentIndex ? 5 : 0, ease: 'linear' }}
                 />
               </div>
             ))}
@@ -104,7 +92,7 @@ export function StoriesPage() {
               initial={{ opacity: 0, scale: 1.1 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="max-h-full object-contain pointer-events-none"
+              className="max-h-full object-contain"
             />
           </AnimatePresence>
         </div>
@@ -115,9 +103,8 @@ export function StoriesPage() {
             type="text" 
             placeholder={`Reply to ${author?.username}...`}
             className="flex-1 bg-white/10 border border-white/20 rounded-full h-12 px-6 text-white text-sm focus:outline-none focus:ring-2 ring-brand-primary"
-            onClick={(e) => e.stopPropagation()}
           />
-          <Button size="icon" className="rounded-full bg-brand-primary text-white h-12 w-12" onClick={(e) => e.stopPropagation()}>
+          <Button size="icon" className="rounded-full bg-brand-primary text-white h-12 w-12">
             <Send className="size-5" />
           </Button>
         </div>

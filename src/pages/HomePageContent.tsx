@@ -5,8 +5,11 @@ import { api } from '@/lib/api-client';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PostCard } from '@/components/feed/PostCard';
 import { PostSkeleton } from '@/components/feed/PostSkeleton';
+import { StoryBar } from '@/components/stories/StoryBar';
 import { Post } from '@shared/types';
+import { useAuthStore } from '@/store/useAuthStore';
 export function HomePageContent() {
+  const user = useAuthStore(s => s.user);
   const { data, isLoading, error } = useQuery<{ items: Post[] }>({
     queryKey: ['posts'],
     queryFn: () => api<{ items: Post[] }>('/api/posts'),
@@ -14,11 +17,18 @@ export function HomePageContent() {
   const posts = data?.items ?? [];
   return (
     <AppLayout container>
-      <div className="max-w-xl mx-auto space-y-12 md:space-y-16">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold tracking-tight">Your Feed</h2>
+      <div className="max-w-xl mx-auto space-y-12">
+        <div className="space-y-2">
+          <h2 className="text-3xl font-display font-bold tracking-tight">
+            Hi, {user?.username || 'Creator'}
+          </h2>
+          <p className="text-muted-foreground">What a beautiful day to share your aura.</p>
+        </div>
+        <StoryBar />
+        <div className="flex items-center justify-between border-b border-border pb-4">
+          <h3 className="text-xl font-bold tracking-tight">Your Feed</h3>
           <div className="text-sm text-brand-primary font-medium cursor-pointer hover:underline">
-            Following
+            Refine View
           </div>
         </div>
         <motion.div

@@ -5,14 +5,14 @@ import { formatDistanceToNow } from 'date-fns';
 import { api } from '@/lib/api-client';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuthStore } from '@/store/useAuthStore';
-import { AuraNotification, User, Post } from '@shared/types';
+import { Notification, User, Post } from '@shared/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Link } from 'react-router-dom';
 export function NotificationsPage() {
   const user = useAuthStore(s => s.user);
-  const { data, isLoading } = useQuery<{ items: AuraNotification[] }>({
+  const { data, isLoading } = useQuery<{ items: Notification[] }>({
     queryKey: ['notifications', user?.id],
-    queryFn: () => api<{ items: AuraNotification[] }>(`/api/notifications/${user?.id}`),
+    queryFn: () => api<{ items: Notification[] }>(`/api/notifications/${user?.id}`),
     enabled: !!user?.id,
   });
   const notifications = data?.items ?? [];
@@ -48,7 +48,7 @@ export function NotificationsPage() {
     </AppLayout>
   );
 }
-function NotificationItem({ notif }: { notif: AuraNotification }) {
+function NotificationItem({ notif }: { notif: Notification }) {
   const { data: sender } = useQuery<User>({
     queryKey: ['user', notif.senderId],
     queryFn: () => api<User>(`/api/users/${notif.senderId}`),
@@ -94,7 +94,7 @@ function NotificationItem({ notif }: { notif: AuraNotification }) {
       </div>
       {post && (
         <Link to={`/post/${post.id}`} className="h-12 w-12 rounded-lg overflow-hidden border border-border shrink-0 hover:opacity-80 transition-opacity">
-          <img src={post.imageUrl} className="w-full h-full object-cover" alt="Post" />
+          <img src={post.imageUrl} className="w-full h-full object-cover" />
         </Link>
       )}
     </div>

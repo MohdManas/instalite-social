@@ -11,7 +11,7 @@ export interface User {
   followersCount: number;
   followingCount: number;
   postsCount: number;
-  followingIds?: string[]; // Helpful for UI checks
+  followingIds?: string[];
 }
 export interface Post {
   id: string;
@@ -21,7 +21,7 @@ export interface Post {
   likesCount: number;
   commentsCount: number;
   createdAt: number;
-  isLiked?: boolean; // Hydrated for current user
+  isLiked?: boolean;
 }
 export interface Comment {
   id: string;
@@ -40,6 +40,20 @@ export interface Follow {
   id: string;
   followerId: string;
   followingId: string;
+  createdAt: number;
+}
+export interface Story {
+  id: string;
+  userId: string;
+  imageUrl: string;
+  createdAt: number;
+}
+export interface Notification {
+  id: string;
+  recipientId: string;
+  senderId: string;
+  type: 'like' | 'comment' | 'follow';
+  postId?: string;
   createdAt: number;
 }
 export interface AuthResponse {
