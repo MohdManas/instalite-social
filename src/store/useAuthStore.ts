@@ -5,7 +5,6 @@ interface AuthState {
   isAuthenticated: boolean;
   login: (user: User) => void;
   logout: () => void;
-  updateUser: (updates: Partial<User>) => void;
 }
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
@@ -19,10 +18,5 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.removeItem('aura_user_id');
     localStorage.removeItem('aura_auth');
     set({ user: null, isAuthenticated: false });
-  },
-  updateUser: (updates: Partial<User>) => {
-    set((state) => ({
-      user: state.user ? { ...state.user, ...updates } : null
-    }));
   },
 }));

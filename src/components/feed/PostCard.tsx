@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { api } from '@/lib/api-client';
@@ -10,21 +10,38 @@ import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card'
 import { Post, User } from '@shared/types';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuthStore } from '@/store/useAuthStore';
+import { motion, AnimatePresence } from 'framer-motion';
 interface PostCardProps {
   post: Post;
 }
 export function PostCard({ post }: PostCardProps) {
-  const [liked, setLiked] = useState(false);
-  const { data: author, isLoading } = useQuery<User>({
+  const queryClient = useQueryClient();
+  const currentUser = useAuthStore(s => s.user);
+  const { data: author, isLoading: isAuthorLoading } = useQuery<User>({
     queryKey: ['user', post.userId],
     queryFn: () => api<User>(`/api/users/${post.userId}`),
     enabled: !!post.userId,
   });
+  const likeMutation = useMutation({
+    mutationFn: () => api(`/api/posts/${post.id}/like`, {
+      method: 'POST',
+      body: JSON.stringify({ userId: currentUser?.id }),
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['post', post.id] });
+      queryClient.invalidateQueries({ queryKey: ['posts'] });
+    },
+  });
+  const handleLike = () => {
+    if (!currentUser) return;
+    likeMutation.mutate();
+  };
   return (
     <Card className="max-w-xl mx-auto border-none shadow-soft hover:shadow-glow-lg transition-all duration-300">
       <CardHeader className="flex flex-row items-center justify-between p-4">
         <div className="flex items-center gap-3">
-          {isLoading ? (
+          {isAuthorLoading ? (
             <>
               <Skeleton className="h-10 w-10 rounded-full" />
               <div className="space-y-1">
@@ -67,12 +84,13 @@ export function PostCard({ post }: PostCardProps) {
       <CardFooter className="flex flex-col items-start gap-4 p-4">
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-4">
-            <button
-              onClick={() => setLiked(!liked)}
-              className={cn("transition-transform active:scale-125", liked ? "text-red-500" : "text-foreground")}
+            <motion.button
+              whileTap={{ scale: 1.4 }}
+              onClick={handleLike}
+              className={cn("transition-colors", post.isLiked ? "text-red-500" : "text-foreground")}
             >
-              <Heart className={cn("size-6", liked && "fill-current")} />
-            </button>
+              <Heart className={cn("size-6", post.isLiked && "fill-current")} />
+            </motion.button>
             <Link to={`/post/${post.id}`}>
               <MessageCircle className="size-6 text-foreground hover:text-brand-primary transition-colors" />
             </Link>
@@ -81,7 +99,7 @@ export function PostCard({ post }: PostCardProps) {
           <Bookmark className="size-6 text-foreground cursor-pointer hover:text-brand-primary transition-colors" />
         </div>
         <div className="space-y-1">
-          <p className="text-sm font-bold">{liked ? post.likesCount + 1 : post.likesCount} likes</p>
+          <p className="text-sm font-bold">{post.likesCount} likes</p>
           <p className="text-sm">
             <Link to={`/profile/${author?.id}`} className="font-bold mr-2 hover:underline">
               {author?.username}
