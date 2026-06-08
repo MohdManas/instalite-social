@@ -1,6 +1,6 @@
 # Cloudflare Workers + React Template
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/MohdManas/instalite-social)
 
 A production-ready starter template combining React, Vite, TypeScript, and Cloudflare Workers with Durable Objects for stateful backend logic. Ideal for building scalable full-stack applications on Cloudflare's edge network.
 
@@ -85,7 +85,7 @@ Deploy directly to Cloudflare Workers:
 bun run deploy
 ```
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/MohdManas/instalite-social)
 
 After deployment, update your Cloudflare dashboard settings (Durable Object migrations, environment variables) as needed. The `wrangler.jsonc` and `tsconfig.worker.json` files are pre-configured for production use.
 
